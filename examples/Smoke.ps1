@@ -45,3 +45,4 @@ try {
 finally {
     $env:NUGET_PACKAGES = $oldCache
 }
+exit 0
