@@ -17,6 +17,17 @@ dotnet run --project src/PredictionParity -- examples/regression-baseline.jsonl 
 
 Both examples intentionally return exit code 1. The classification example has one missing ID, one added ID and one changed label. The regression example has one change above the tolerance.
 
+## Install from a release package
+
+Download `PredictionParity.Tool.0.1.0.nupkg` from the [latest GitHub release](https://github.com/alirezaRanjbar4/prediction-parity/releases/latest) into a local directory, then install it as a .NET tool.
+
+~~~sh
+dotnet tool install PredictionParity.Tool --global --version 0.1.0 --add-source ./downloads
+prediction-parity baseline.jsonl candidate.jsonl --task classification
+~~~
+
+For regression, pass `--task regression --tolerance 0.25`. The package targets .NET 10. Run `dotnet tool uninstall PredictionParity.Tool --global` to remove it.
+
 ## Input format
 
 Each UTF-8 JSONL file contains one object per line, with exactly the case-sensitive fields "id" and "prediction". IDs must be unique, nonblank strings of at most 128 characters without control characters. Classification predictions are nonblank strings of at most 256 characters. Regression predictions are finite JSON numbers.
@@ -63,3 +74,5 @@ The smoke script builds the package and installs it from a local feed in an isol
 ## Scope
 
 Inputs must already contain stable IDs and predictions from comparable runs. The tool does not infer ID alignment, evaluate ground truth, compare probability distributions or apply relative tolerances. Use small representative snapshots when investigating changes.
+
+For the comparison flow and implementation boundaries, see [Design](docs/design.md). For input, option and output problems, see [Troubleshooting](docs/troubleshooting.md).

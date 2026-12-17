@@ -18,6 +18,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../README.md;../../LICENSE;../../CONTRIBUTING.md;../../CHANGELOG.md" Pack="true" PackagePath="/" />
+    <None Include="../../docs/design.md;../../docs/troubleshooting.md" Pack="true" PackagePath="docs/" />
     <None Include="../../examples/*.jsonl" Pack="true" PackagePath="examples/" />
   </ItemGroup>
 </Project>
