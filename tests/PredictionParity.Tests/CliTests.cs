@@ -5,6 +5,47 @@ namespace PredictionParity.Tests;
 public class CliTests
 {
     [Fact]
+    public void SummaryOnlyHidesIdentifiersAndPredictionsWhileKeepingExitAndCounts()
+    {
+        using var files = new TemporaryFiles();
+        var before = files.Write("a.jsonl", """
+            {"id":"private-id","prediction":"private-before"}
+            {"id":"private-removed","prediction":"x"}
+            """);
+        var after = files.Write("b.jsonl", """
+            {"id":"private-id","prediction":"private-after"}
+            {"id":"private-added","prediction":"y"}
+            """);
+
+        var result = Run(before, after, "--summary-only", "--task", "classification");
+        Assert.Equal(1, result.Code);
+        Assert.Empty(result.Error);
+        Assert.DoesNotContain("private-", result.Output);
+        using var json = System.Text.Json.JsonDocument.Parse(result.Output);
+        var report = json.RootElement;
+        foreach (var key in new[] { "changedCount", "addedCount", "missingCount" })
+            Assert.Equal(1, report.GetProperty(key).GetInt32());
+        foreach (var key in new[] { "differences", "addedIds", "missingIds" })
+            Assert.Equal(0, report.GetProperty(key).GetArrayLength());
+        Assert.True(report.GetProperty("detailsTruncated").GetBoolean());
+        Assert.Equal(0, Run(before, before, "--task", "classification", "--summary-only").Code);
+        Assert.Equal(2, Run(before, after, "--summary-only", "--task", "classification", "--summary-only").Code);
+        Assert.Contains("private-before", Run(before, after, "--task", "classification").Output);
+    }
+
+    [Fact]
+    public void InvalidSurrogateReportsLineWithoutEchoingTheRow()
+    {
+        using var files = new TemporaryFiles();
+        var path = files.Write("bad.jsonl", """{"id":"private-id","prediction":"\uD800"}""");
+        var result = Run(path, path, "--task", "classification");
+        Assert.Equal(2, result.Code);
+        Assert.Empty(result.Output);
+        Assert.Contains("baseline, line 1", result.Error);
+        Assert.DoesNotContain("private-id", result.Error);
+    }
+
+    [Fact]
     public void ExitCodesSeparateParityDifferencesAndInvalidInput()
     {
         using var files = new TemporaryFiles();

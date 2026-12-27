@@ -54,6 +54,16 @@ Exit codes
 - 1 means at least one ID or prediction differs.
 - 2 means invalid arguments or input. Diagnostics go to standard error.
 
+### Sharing a summary from CI
+
+On the main branch, add `--summary-only` to skip collecting record details.
+
+~~~sh
+dotnet run --project src/PredictionParity -- baseline.jsonl candidate.jsonl --task regression --tolerance 0.01 --summary-only
+~~~
+
+Counts, rates, maximum delta and exit codes stay the same. The three detail arrays are empty. `detailsTruncated` is true if any details were withheld. Aggregates such as the largest change may still be sensitive. This option is unavailable in the 0.1.0 package.
+
 Reports can contain IDs and labels. Handle them according to your data policy. This tool compares predictions, and does not measure accuracy or train models.
 
 ## Build and test
