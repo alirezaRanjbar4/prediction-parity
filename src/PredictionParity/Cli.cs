@@ -7,7 +7,7 @@ namespace PredictionParity;
 
 public static class Cli
 {
-    private const string Usage = "Usage: prediction-parity <baseline.jsonl> <candidate.jsonl> --task classification|regression [--tolerance number]";
+    private const string Usage = "Usage: prediction-parity <baseline.jsonl> <candidate.jsonl> --task classification|regression [--tolerance number] [--summary-only]\n--summary-only  Keep counts and metrics without IDs or prediction details.";
     private static readonly JsonSerializerOptions ReportOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
@@ -25,10 +25,10 @@ public static class Cli
 
         try
         {
-            var (baselinePath, candidatePath, task, tolerance) = ParseArguments(args);
+            var (baselinePath, candidatePath, task, tolerance, summaryOnly) = ParseArguments(args);
             var baseline = PredictionSnapshot.Read(baselinePath, task, "baseline");
             var candidate = PredictionSnapshot.Read(candidatePath, task, "candidate");
-            var report = ParityComparison.Compare(baseline, candidate, task, tolerance);
+            var report = ParityComparison.Compare(baseline, candidate, task, tolerance, summaryOnly ? 0 : ParityComparison.DetailLimit);
             output.WriteLine(JsonSerializer.Serialize(report, ReportOptions));
             return report.MissingCount + report.AddedCount + report.ChangedCount == 0 ? 0 : 1;
         }
@@ -44,29 +44,33 @@ public static class Cli
         }
     }
 
-    private static (string Baseline, string Candidate, PredictionTask Task, double? Tolerance) ParseArguments(string[] args)
+    private static (string Baseline, string Candidate, PredictionTask Task, double? Tolerance, bool SummaryOnly) ParseArguments(string[] args)
     {
-        if (args.Length < 4 || (args.Length - 2) % 2 != 0)
+        if (args.Length < 4)
         {
             throw new ArgumentException(Usage);
         }
 
         PredictionTask? task = null;
         double? tolerance = null;
-        for (var i = 2; i < args.Length; i += 2)
+        var summaryOnly = false;
+        for (var i = 2; i < args.Length; i++)
         {
             switch (args[i])
             {
-                case "--task" when task is null:
-                    task = args[i + 1] switch
+                case "--summary-only" when !summaryOnly:
+                    summaryOnly = true;
+                    break;
+                case "--task" when task is null && i + 1 < args.Length:
+                    task = args[++i] switch
                     {
                         "classification" => PredictionTask.Classification,
                         "regression" => PredictionTask.Regression,
                         _ => throw new ArgumentException("Task must be classification or regression.")
                     };
                     break;
-                case "--tolerance" when tolerance is null:
-                    if (!double.TryParse(args[i + 1], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
+                case "--tolerance" when tolerance is null && i + 1 < args.Length:
+                    if (!double.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
                         !double.IsFinite(value) || value < 0)
                     {
                         throw new ArgumentException("Tolerance must be a finite, nonnegative number.");
@@ -85,6 +89,6 @@ public static class Cli
             throw new ArgumentException(Usage);
         }
 
-        return (args[0], args[1], task.Value, tolerance);
+        return (args[0], args[1], task.Value, tolerance, summaryOnly);
     }
 }

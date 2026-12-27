@@ -26,7 +26,15 @@ public static class ParityComparison
         IReadOnlyDictionary<string, PredictionRow> baseline,
         IReadOnlyDictionary<string, PredictionRow> candidate,
         PredictionTask task,
-        double? absoluteTolerance)
+        double? absoluteTolerance) =>
+        Compare(baseline, candidate, task, absoluteTolerance, DetailLimit);
+
+    internal static ParityReport Compare(
+        IReadOnlyDictionary<string, PredictionRow> baseline,
+        IReadOnlyDictionary<string, PredictionRow> candidate,
+        PredictionTask task,
+        double? absoluteTolerance,
+        int detailLimit)
     {
         if (task == PredictionTask.Regression && (absoluteTolerance is null ||
             !double.IsFinite(absoluteTolerance.Value) || absoluteTolerance < 0))
@@ -63,7 +71,7 @@ public static class ParityComparison
                 }
 
                 changed++;
-                if (differences.Count < DetailLimit)
+                if (differences.Count < detailLimit)
                 {
                     differences.Add(new(id, before.Label!, after.Label!, null));
                 }
@@ -83,7 +91,7 @@ public static class ParityComparison
                 }
 
                 changed++;
-                if (differences.Count < DetailLimit)
+                if (differences.Count < detailLimit)
                 {
                     differences.Add(new(id, before.Number.Value, after.Number.Value, delta));
                 }
@@ -105,9 +113,9 @@ public static class ParityComparison
             changed,
             matched.Length == 0 ? null : (double)changed / matched.Length,
             maximumDelta,
-            missing.Take(DetailLimit).ToArray(),
-            added.Take(DetailLimit).ToArray(),
+            missing.Take(detailLimit).ToArray(),
+            added.Take(detailLimit).ToArray(),
             differences,
-            missing.Length > DetailLimit || added.Length > DetailLimit || changed > DetailLimit);
+            missing.Length > detailLimit || added.Length > detailLimit || changed > detailLimit);
     }
 }

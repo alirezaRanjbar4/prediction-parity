@@ -129,7 +129,7 @@ public static class PredictionSnapshot
                     throw Invalid(name, lineNumber, "duplicate id");
                 }
             }
-            catch (JsonException)
+            catch (Exception ex) when (ex is JsonException or InvalidOperationException)
             {
                 throw Invalid(name, lineNumber, "invalid JSON");
             }
