@@ -83,6 +83,8 @@ The smoke script builds the package and installs it from a local feed in an isol
 
 ## Scope
 
+When calling `PredictionSnapshot.Parse` or `ParityComparison.Compare` directly, pass `PredictionTask.Classification` or `PredictionTask.Regression`. Other enum values throw `ArgumentOutOfRangeException`, including for empty or nonmatching snapshots.
+
 Inputs must already contain stable IDs and predictions from comparable runs. The tool does not infer ID alignment, evaluate ground truth, compare probability distributions or apply relative tolerances. Use small representative snapshots when investigating changes.
 
 For the comparison flow and implementation boundaries, see [Design](docs/design.md). For input, option and output problems, see [Troubleshooting](docs/troubleshooting.md).

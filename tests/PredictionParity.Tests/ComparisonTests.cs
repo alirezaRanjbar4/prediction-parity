@@ -106,6 +106,26 @@ public class ComparisonTests
         Assert.Throws<InvalidDataException>(() => ParityComparison.Compare(baseline, candidate, PredictionTask.Regression, 0));
     }
 
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(2)]
+    public void InvalidTaskIsRejectedEvenWithoutMatchedIds(int value)
+    {
+        var baseline = Parse("""{"id":"a","prediction":"cat"}""");
+        var candidate = Parse("""{"id":"b","prediction":"dog"}""");
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            ParityComparison.Compare(baseline, candidate, (PredictionTask)value, null));
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(2)]
+    public void InvalidTaskIsRejectedEvenForAnEmptySnapshot(int value)
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            PredictionSnapshot.Parse("", (PredictionTask)value, "test"));
+    }
+
     private static IReadOnlyDictionary<string, PredictionRow> Parse(params string[] lines) =>
         PredictionSnapshot.Parse(string.Join('\n', lines), PredictionTask.Classification, "test");
 

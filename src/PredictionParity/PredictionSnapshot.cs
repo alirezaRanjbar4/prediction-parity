@@ -50,6 +50,11 @@ public static class PredictionSnapshot
 
     public static IReadOnlyDictionary<string, PredictionRow> Parse(string text, PredictionTask task, string name)
     {
+        if (task is not (PredictionTask.Classification or PredictionTask.Regression))
+        {
+            throw new ArgumentOutOfRangeException(nameof(task));
+        }
+
         var rows = new Dictionary<string, PredictionRow>(StringComparer.Ordinal);
         using var reader = new StringReader(text);
         string? line;
@@ -109,7 +114,7 @@ public static class PredictionSnapshot
                         throw Invalid(name, lineNumber, "classification prediction must be a nonblank string of at most 256 characters");
                     }
                 }
-                else if (task == PredictionTask.Regression)
+                else
                 {
                     if (prediction.ValueKind != JsonValueKind.Number ||
                         !prediction.TryGetDouble(out var value) || !double.IsFinite(value))
@@ -119,11 +124,6 @@ public static class PredictionSnapshot
 
                     number = value;
                 }
-                else
-                {
-                    throw new ArgumentOutOfRangeException(nameof(task));
-                }
-
                 if (!rows.TryAdd(key, new PredictionRow(key, label, number)))
                 {
                     throw Invalid(name, lineNumber, "duplicate id");
