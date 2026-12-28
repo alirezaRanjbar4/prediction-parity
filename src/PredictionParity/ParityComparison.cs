@@ -36,6 +36,11 @@ public static class ParityComparison
         double? absoluteTolerance,
         int detailLimit)
     {
+        if (task is not (PredictionTask.Classification or PredictionTask.Regression))
+        {
+            throw new ArgumentOutOfRangeException(nameof(task));
+        }
+
         if (task == PredictionTask.Regression && (absoluteTolerance is null ||
             !double.IsFinite(absoluteTolerance.Value) || absoluteTolerance < 0))
         {
@@ -76,7 +81,7 @@ public static class ParityComparison
                     differences.Add(new(id, before.Label!, after.Label!, null));
                 }
             }
-            else if (task == PredictionTask.Regression)
+            else
             {
                 var delta = Math.Abs(after.Number!.Value - before.Number!.Value);
                 if (!double.IsFinite(delta))
@@ -95,10 +100,6 @@ public static class ParityComparison
                 {
                     differences.Add(new(id, before.Number.Value, after.Number.Value, delta));
                 }
-            }
-            else
-            {
-                throw new ArgumentOutOfRangeException(nameof(task));
             }
         }
 
