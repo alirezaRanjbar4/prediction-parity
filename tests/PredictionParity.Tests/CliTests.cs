@@ -65,6 +65,29 @@ public class CliTests
         Assert.NotEmpty(invalid.Error);
     }
 
+    [Theory]
+    [InlineData("1e-400")]
+    [InlineData("-1e-999")]
+    public void ToleranceThatRoundsToZeroIsRejected(string tolerance)
+    {
+        using var files = new TemporaryFiles();
+        var path = files.Write("valid.jsonl", """{"id":"a","prediction":0}""");
+        var result = Run(path, path, "--task", "regression", "--tolerance", tolerance);
+
+        Assert.Equal(2, result.Code);
+        Assert.Empty(result.Output);
+        Assert.NotEmpty(result.Error);
+    }
+
+    [Fact]
+    public void LiteralZeroAndRepresentableSubnormalRemainValid()
+    {
+        using var files = new TemporaryFiles();
+        var baseline = files.Write("baseline.jsonl", """{"id":"a","prediction":0e-999}""");
+        var candidate = files.Write("candidate.jsonl", """{"id":"a","prediction":5e-324}""");
+        Assert.Equal(1, Run(baseline, candidate, "--task", "regression", "--tolerance", "-0e-999").Code);
+    }
+
     [Fact]
     public void InvalidUtf8ProducesNoReport()
     {

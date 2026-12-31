@@ -122,6 +122,11 @@ public static class PredictionSnapshot
                         throw Invalid(name, lineNumber, "regression prediction must be a finite number");
                     }
 
+                    if (value == 0 && NumericText.HasNonzeroSignificand(prediction.GetRawText()))
+                    {
+                        throw Invalid(name, lineNumber, "regression prediction is too small to represent as a nonzero double");
+                    }
+
                     number = value;
                 }
                 if (!rows.TryAdd(key, new PredictionRow(key, label, number)))
