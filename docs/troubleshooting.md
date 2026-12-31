@@ -9,9 +9,9 @@ The files were valid, and at least one ID or prediction differed. Read the JSON 
 The command line or an input file is invalid. The diagnostic is written to standard error. Check that:
 
 - The task is exactly `classification` or `regression`.
-- Regression includes a finite, nonnegative `--tolerance`. Classification does not accept a tolerance.
+- Regression includes a finite, nonnegative `--tolerance` that does not round from a nonzero value to zero. Classification does not accept a tolerance.
 - Both paths identify readable UTF-8 JSONL files.
-- Each nonblank line contains exactly the string fields `id` and `prediction` for classification, or a finite JSON number for regression.
+- Each nonblank line contains exactly the string fields `id` and `prediction` for classification, or a finite JSON number for regression. Nonzero numbers that round to zero as doubles are rejected.
 - IDs are unique, nonblank and at most 128 characters. Labels are nonblank and at most 256 characters.
 - Each file stays within 4 MiB, 5,000 rows and 16,384 UTF-16 code units per line.
 - At least one snapshot contains a row.

@@ -70,10 +70,12 @@ public static class Cli
                     };
                     break;
                 case "--tolerance" when tolerance is null && i + 1 < args.Length:
-                    if (!double.TryParse(args[++i], NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
-                        !double.IsFinite(value) || value < 0)
+                    var toleranceText = args[++i];
+                    if (!double.TryParse(toleranceText, NumberStyles.Float, CultureInfo.InvariantCulture, out var value) ||
+                        !double.IsFinite(value) || value < 0 ||
+                        (value == 0 && NumericText.HasNonzeroSignificand(toleranceText)))
                     {
-                        throw new ArgumentException("Tolerance must be a finite, nonnegative number.");
+                        throw new ArgumentException("Tolerance must be a finite, nonnegative number representable as a double.");
                     }
 
                     tolerance = value;

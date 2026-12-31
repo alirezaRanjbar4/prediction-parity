@@ -30,7 +30,7 @@ For regression, pass `--task regression --tolerance 0.25`. The package targets .
 
 ## Input format
 
-Each UTF-8 JSONL file contains one object per line, with exactly the case-sensitive fields "id" and "prediction". IDs must be unique, nonblank strings of at most 128 characters without control characters. Classification predictions are nonblank strings of at most 256 characters. Regression predictions are finite JSON numbers.
+Each UTF-8 JSONL file contains one object per line, with exactly the case-sensitive fields "id" and "prediction". IDs must be unique, nonblank strings of at most 128 characters without control characters. Classification predictions are nonblank strings of at most 256 characters. Regression predictions are finite JSON numbers. Nonzero values that round to zero as doubles are rejected.
 
 ~~~json
 {"id":"sample-001","prediction":"cat"}
@@ -46,7 +46,7 @@ Blank lines, duplicate fields and unknown fields are rejected. A UTF-8 BOM is ac
 
 The tool writes a JSON report to standard output. IDs are sorted using ordinal comparison. The report includes counts for matched, missing, added and changed rows, plus up to 100 details per category. DetailsTruncated indicates whether any list was shortened.
 
-Classification labels are compared exactly. Regression requires a nonnegative finite absolute tolerance. A difference equal to the tolerance passes. Calculations use double precision, and a delta outside its finite range is rejected. ChangedRate is the changed count divided by matched count, and is omitted when no IDs match. MaximumAbsoluteDelta is included for matched regression rows.
+Classification labels are compared exactly. Regression requires a nonnegative finite absolute tolerance. A nonzero tolerance that rounds to zero as a double is rejected. A difference equal to the tolerance passes. Calculations use double precision, and a delta outside its finite range is rejected. ChangedRate is the changed count divided by matched count, and is omitted when no IDs match. MaximumAbsoluteDelta is included for matched regression rows.
 
 Exit codes
 

@@ -78,6 +78,8 @@ public class ComparisonTests
     [Theory]
     [InlineData("""{"id":"a","prediction":"1"}""")]
     [InlineData("""{"id":"a","prediction":1e309}""")]
+    [InlineData("""{"id":"a","prediction":1e-400}""")]
+    [InlineData("""{"id":"a","prediction":-1e-999}""")]
     [InlineData("""{"id":"a","prediction":null}""")]
     public void RegressionRequiresFiniteNumbers(string json)
     {

@@ -12,7 +12,7 @@ Prediction Parity compares two already-produced prediction snapshots. It does no
 
 ## Comparison rules
 
-Classification compares label strings with ordinal, case-sensitive equality. Regression parses finite IEEE 754 double values and compares each matched pair with absolute tolerance. A delta equal to the tolerance passes. A non-finite delta is rejected.
+Classification compares label strings with ordinal, case-sensitive equality. Regression parses finite IEEE 754 double values and compares each matched pair with absolute tolerance. A delta equal to the tolerance passes. A non-finite delta is rejected. Nonzero input values and CLI tolerances that round to zero as doubles are rejected before comparison.
 
 Missing IDs, added IDs and changed prediction details are listed in sorted order, up to 100 entries per list. The corresponding counts include every row, even when details are truncated. The report contains source IDs and, for classification, labels. Keep inputs and reports within the data policy for those values.
 
